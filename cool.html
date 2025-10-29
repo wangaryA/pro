@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MacBook Interface</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1500&q=80') no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      overflow: hidden;
+    }
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      background: rgba(145, 138, 138, 0.7);
+      border-radius: 20px;
+      padding: 10px 30px;
+      display: flex;
+      gap: 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      z-index: 10;
+    }
+    .dock-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: rgba(243, 243, 243, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .dock-icon:hover {
+      transform: scale(1.15);
+      background: rgba(151, 124, 124, 0.2);
+    }
+    .chrome-window {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      max-width: 90vw;
+      height: 450px;
+      background: #fff;
+      border-radius: 10px 10px 8px 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      display: none;
+      flex-direction: column;
+      z-index: 100;
+      overflow: hidden;
+      animation: popin 0.4s;
+    }
+    @keyframes popin {
+      from { opacity: 0; transform: translateX(-50%) scale(0.8);}
+      to { opacity: 1; transform: translateX(-50%) scale(1);}
+    }
+    .chrome-titlebar {
+      height: 36px;
+      background: #f5f5f7;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      border-bottom: 1px solid #e0e0e0;
+      cursor: move;
+      user-select: none;
+    }
+    .chrome-controls {
+      display: flex;
+      gap: 6px;
+      margin-right: 12px;
+    }
+    .chrome-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .chrome-dot.red { background: #ff5f57; }
+    .chrome-dot.yellow { background: #ffbd2e; }
+    .chrome-dot.green { background: #28c940; }
+    .chrome-content {
+      flex: 1;
+      background: #fff;
+      overflow: auto;
+      padding: 24px;
+    }
+    @media (max-width: 800px) {
+      .chrome-window { width: 98vw; height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <!-- MacBook Menu Bar -->
+  <div id="menuBar" style="
+    position:fixed;top:0;left:0;width:100vw;height:32px;
+    background:rgba(30,30,30,0.85);color:#fff;display:flex;
+    align-items:center;z-index:1000;font-family:'Segoe UI',Arial,sans-serif;
+    font-size:15px;user-select:none;backdrop-filter:blur(8px);">
+    <div style="display:flex;align-items:center;gap:18px;padding-left:18px;">
+      <span style="font-size:20px;vertical-align:middle;">&#63743;</span>
+      <span style="font-weight:500;">Finder</span>
+      <span>Edit</span>
+      <span>View</span>
+      <span>Go</span>
+      <span>Window</span>
+      <span>Help</span>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:18px;padding-right:18px;">
+      <span title="Wi-Fi" style="font-size:18px;">&#128246;</span>
+      <span title="Battery" id="batteryIcon" style="font-size:18px;">&#128267; 98%</span>
+      <span id="menuTime" style="min-width:120px;text-align:right;"></span>
+    </div>
+  </div>
+
+  <!-- MacBook Dock -->
+  <div class="dock">
+    <!-- Chrome Icon -->
+    <div class="dock-icon" id="chromeIcon" title="Chrome">
+      <img src="https://img.icons8.com/color/96/000000/chrome--v1.png" alt="Chrome" width="48" height="48">
+    </div>
+    <!-- Finder Icon -->
+    <div class="dock-icon" title="Finder">
+      <img src="https://cdn-icons-png.flaticon.com/128/732/732197.png" alt="Finder" width="48" height="48">
+    </div>
+    <!-- Launchpad Icon -->
+    <div class="dock-icon" title="Launchpad">
+      <img src="https://img.icons8.com/color/96/000000/launchpad.png" alt="Launchpad" width="48" height="48">
+    </div>
+    <!-- Safari Icon -->
+    <div class="dock-icon" title="Safari">
+      <img src="https://img.icons8.com/color/96/000000/safari--v1.png" alt="Safari" width="48" height="48">
+    </div>
+    <!-- Mail Icon -->
+    <div class="dock-icon" title="Mail">
+      <img src="https://img.icons8.com/color/96/000000/apple-mail.png" alt="Mail" width="48" height="48">
+    </div>
+    <!-- Messages Icon -->
+    <div class="dock-icon" title="Messages">
+      <img src="https://cdn-icons-png.flaticon.com/128/668/668287.png" alt="Messages" width="48" height="48">
+    </div>
+    <!-- System Preferences Icon -->
+    <div class="dock-icon" title="System Preferences">
+      <img src="https://img.icons8.com/color/96/000000/settings--v3.png" alt="System Preferences" width="48" height="48">
+    </div>
+    <!-- Photos Icon -->
+    <div class="dock-icon" title="Photos">
+      <img src="https://cdn-icons-png.flaticon.com/128/831/831266.png" alt="Photos" width="48" height="48">
+    </div>
+    <!-- Music Icon -->
+    <div class="dock-icon" title="Music" id="musicIcon">
+      <img src="https://img.icons8.com/color/96/000000/apple-music.png" alt="Music" width="48" height="48">
+    </div>
+    <!-- Calendar Icon -->
+    <div class="dock-icon" title="Calendar">
+      <img src="https://cdn-icons-png.flaticon.com/128/831/831265.png" alt="Calendar" width="48" height="48">
+    </div>
+    <!-- Notes Icon -->
+    <div class="dock-icon" title="Notes" id="notesIcon">
+      <img src="https://cdn-icons-png.flaticon.com/128/831/831271.png" alt="Notes" width="48" height="48">
+    </div>
+  </div>
+
+  <!-- Fake Chrome Window -->
+  <div class="chrome-window" id="chromeWindow">
+    <div class="chrome-titlebar" id="chromeTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="chromeClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">chrome://my-portfolio</span>
+    </div>
+    <div class="chrome-content">
+      <!-- Your portfolio content goes here -->
+      <h2>Welcome to My Portfolio!</h2>
+      <p>This is a preview of my work, skills, and projects. You can add more content here, like images, links, or anything you want to showcase.</p>
+      <ul>
+        <li>Project 1: <a href="https://analytical-auto-sales.online/" target="_blank">Analytical Auto Sales</a></li>
+        <li>Project 2: <a href="https://boutabag2100.github.io/Pizza-Gallery/" target="_blank">Pizza Gallery</a></li>
+        <li>Project 3: <a href="https://github.com/boutabag2100" target="_blank">More...</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Notes Window -->
+  <div class="chrome-window" id="notesWindow" style="display:none;">
+    <div class="chrome-titlebar" id="notesTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="notesClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Notes</span>
+    </div>
+    <div class="chrome-content">
+      <textarea id="notesArea" style="width:100%;height:90%;resize:none;font-size:1.1em;padding:12px;border-radius:8px;border:1px solid #eee;">Type your notes here...</textarea>
+    </div>
+  </div>
+
+  <!-- Calendar Window -->
+  <div class="chrome-window" id="calendarWindow" style="display:none;">
+    <div class="chrome-titlebar" id="calendarTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="calendarClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Calendar</span>
+    </div>
+    <div class="chrome-content" id="calendarContent">
+      <!-- Calendar will be generated here -->
+    </div>
+  </div>
+
+  <!-- Music Window -->
+  <div class="chrome-window" id="musicWindow" style="display:none;">
+    <div class="chrome-titlebar" id="musicTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="musicClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Music</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=300&q=80" alt="Album Art" style="width:160px;height:160px;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.15);margin-bottom:18px;">
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:1.2em;font-weight:600;">Dreams</div>
+        <div style="color:#888;">Fleetwood Mac</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:28px;margin-top:12px;">
+        <button style="background:none;border:none;font-size:2em;cursor:pointer;color:#888;" title="Previous">&#9198;</button>
+        <button style="background:none;border:none;font-size:2.2em;cursor:pointer;color:#222;" title="Play/Pause">&#9654;</button>
+        <button style="background:none;border:none;font-size:2em;cursor:pointer;color:#888;" title="Next">&#9197;</button>
+      </div>
+      <div style="width:80%;margin-top:18px;">
+        <div style="height:6px;background:#eee;border-radius:3px;overflow:hidden;">
+          <div style="width:40%;height:100%;background:#4fd1c5;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9em;color:#888;margin-top:2px;">
+          <span>1:12</span>
+          <span>3:45</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photos Window -->
+  <div class="chrome-window" id="photosWindow" style="display:none;">
+    <div class="chrome-titlebar" id="photosTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="photosClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Photos</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=300&q=80" alt="Photos" style="width:160px;height:120px;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.15);margin-bottom:18px;">
+      <div style="font-size:1.1em;color:#888;">Your photo library will appear here.</div>
+    </div>
+  </div>
+
+  <!-- Messages Window -->
+  <div class="chrome-window" id="messagesWindow" style="display:none;">
+    <div class="chrome-titlebar" id="messagesTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="messagesClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Messages</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://img.icons8.com/color/96/000000/apple-messages.png" alt="Messages" style="width:64px;height:64px;margin-bottom:18px;">
+      <div style="font-size:1.1em;color:#888;">No new messages. Start a conversation!</div>
+    </div>
+  </div>
+
+  <!-- Settings Window -->
+  <div class="chrome-window" id="settingsWindow" style="display:none;">
+    <div class="chrome-titlebar" id="settingsTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="settingsClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">System Preferences</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://img.icons8.com/color/96/000000/settings--v3.png" alt="Settings" style="width:64px;height:64px;margin-bottom:18px;">
+      <div style="font-size:1.1em;color:#888;">Adjust your system settings here.</div>
+    </div>
+  </div>
+
+  <!-- Mail Window -->
+  <div class="chrome-window" id="mailWindow" style="display:none;">
+    <div class="chrome-titlebar" id="mailTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="mailClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Mail</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://img.icons8.com/color/96/000000/apple-mail.png" alt="Mail" style="width:64px;height:64px;margin-bottom:18px;">
+      <div style="font-size:1.1em;color:#888;">No new mail. Your inbox is clean!</div>
+    </div>
+  </div>
+
+  <!-- Safari Window -->
+  <div class="chrome-window" id="safariWindow" style="display:none;">
+    <div class="chrome-titlebar" id="safariTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="safariClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Safari</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://img.icons8.com/color/96/000000/safari--v1.png" alt="Safari" style="width:64px;height:64px;margin-bottom:18px;">
+      <div style="font-size:1.1em;color:#888;">Welcome to Safari! Browse the web here.</div>
+    </div>
+  </div>
+
+  <!-- Launchpad Window -->
+  <div class="chrome-window" id="launchpadWindow" style="display:none;">
+    <div class="chrome-titlebar" id="launchpadTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="launchpadClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Launchpad</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://img.icons8.com/color/96/000000/launchpad.png" alt="Launchpad" style="width:64px;height:64px;margin-bottom:18px;">
+      <div style="font-size:1.1em;color:#888;">All your apps would appear here.</div>
+    </div>
+  </div>
+
+  <!-- Finder Window -->
+  <div class="chrome-window" id="finderWindow" style="display:none;">
+    <div class="chrome-titlebar" id="finderTitlebar">
+      <div class="chrome-controls">
+        <span class="chrome-dot red" id="finderClose"></span>
+        <span class="chrome-dot yellow"></span>
+        <span class="chrome-dot green"></span>
+      </div>
+      <span style="font-size:15px;color:#888;">Finder</span>
+    </div>
+    <div class="chrome-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;">
+      <img src="https://img.icons8.com/color/96/000000/finder--v2.png" alt="Finder" style="width:64px;height:64px;margin-bottom:18px;">
+      <div style="font-size:1.1em;color:#888;">Browse your files and folders here.</div>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div id="siteNotification" style="
+    position:fixed;
+    top:40px;
+    right:32px;
+    background:rgba(30,30,30,0.92);
+    color:#fff;
+    padding:16px 28px;
+    border-radius:14px;
+    font-size:1.1em;
+    box-shadow:0 4px 24px rgba(0,0,0,0.18);
+    z-index:2000;
+    display:none;
+  ">
+    <span style="position:absolute;top:8px;right:12px;cursor:pointer;font-size:1.3em;" id="closeNotification" title="Close">&times;</span>
+    💡 Click the <b>Chrome</b> icon in the dock below to view my portfolio and information!
+  </div>
+
+  <script>
+    // Show Chrome window when icon is clicked
+    const chromeIcon = document.getElementById('chromeIcon');
+    const chromeWindow = document.getElementById('chromeWindow');
+    const chromeClose = document.getElementById('chromeClose');
+    const siteNotification = document.getElementById('siteNotification');
+    chromeIcon.onclick = () => {
+      chromeWindow.style.display = 'flex';
+      siteNotification.style.display = 'none'; // Hide notification when Chrome is opened
+    };
+    chromeClose.onclick = () => {
+      chromeWindow.style.display = 'none';
+    };
+
+    // Calendar, Notes, and Music icons
+    const calendarIcon = document.querySelector('.dock-icon[title="Calendar"]');
+    const notesIcon = document.querySelector('.dock-icon[title="Notes"]');
+    const musicIcon = document.getElementById('musicIcon');
+    const calendarWindow = document.getElementById('calendarWindow');
+    const notesWindow = document.getElementById('notesWindow');
+    const musicWindow = document.getElementById('musicWindow');
+    const calendarClose = document.getElementById('calendarClose');
+    const notesClose = document.getElementById('notesClose');
+    const musicClose = document.getElementById('musicClose');
+
+    // Open Calendar
+    calendarIcon.onclick = () => {
+      calendarWindow.style.display = 'flex';
+      generateCalendar();
+    };
+    // Close Calendar
+    calendarClose.onclick = () => {
+      calendarWindow.style.display = 'none';
+    };
+
+    // Open Notes
+    notesIcon.onclick = () => {
+      notesWindow.style.display = 'flex';
+    };
+    // Close Notes
+    notesClose.onclick = () => {
+      notesWindow.style.display = 'none';
+    };
+
+    // Open Music
+    musicIcon.onclick = () => {
+      musicWindow.style.display = 'flex';
+    };
+    // Close Music
+    musicClose.onclick = () => {
+      musicWindow.style.display = 'none';
+    };
+
+    // Photos
+    const photosIcon = document.querySelector('.dock-icon[title="Photos"]');
+    const photosWindow = document.getElementById('photosWindow');
+    const photosClose = document.getElementById('photosClose');
+    photosIcon.onclick = () => { photosWindow.style.display = 'flex'; };
+    photosClose.onclick = () => { photosWindow.style.display = 'none'; };
+    makeDraggable('photosWindow', 'photosTitlebar');
+
+    // Messages
+    const messagesIcon = document.querySelector('.dock-icon[title="Messages"]');
+    const messagesWindow = document.getElementById('messagesWindow');
+    const messagesClose = document.getElementById('messagesClose');
+    messagesIcon.onclick = () => { messagesWindow.style.display = 'flex'; };
+    messagesClose.onclick = () => { messagesWindow.style.display = 'none'; };
+    makeDraggable('messagesWindow', 'messagesTitlebar');
+
+    // Settings
+    const settingsIcon = document.querySelector('.dock-icon[title="System Preferences"]');
+    const settingsWindow = document.getElementById('settingsWindow');
+    const settingsClose = document.getElementById('settingsClose');
+    settingsIcon.onclick = () => { settingsWindow.style.display = 'flex'; };
+    settingsClose.onclick = () => { settingsWindow.style.display = 'none'; };
+    makeDraggable('settingsWindow', 'settingsTitlebar');
+
+    // Mail
+    const mailIcon = document.querySelector('.dock-icon[title="Mail"]');
+    const mailWindow = document.getElementById('mailWindow');
+    const mailClose = document.getElementById('mailClose');
+    mailIcon.onclick = () => { mailWindow.style.display = 'flex'; };
+    mailClose.onclick = () => { mailWindow.style.display = 'none'; };
+    makeDraggable('mailWindow', 'mailTitlebar');
+
+    // Safari
+    const safariIcon = document.querySelector('.dock-icon[title="Safari"]');
+    const safariWindow = document.getElementById('safariWindow');
+    const safariClose = document.getElementById('safariClose');
+    safariIcon.onclick = () => { safariWindow.style.display = 'flex'; };
+    safariClose.onclick = () => { safariWindow.style.display = 'none'; };
+    makeDraggable('safariWindow', 'safariTitlebar');
+
+    // Launchpad
+    const launchpadIcon = document.querySelector('.dock-icon[title="Launchpad"]');
+    const launchpadWindow = document.getElementById('launchpadWindow');
+    const launchpadClose = document.getElementById('launchpadClose');
+    launchpadIcon.onclick = () => { launchpadWindow.style.display = 'flex'; };
+    launchpadClose.onclick = () => { launchpadWindow.style.display = 'none'; };
+    makeDraggable('launchpadWindow', 'launchpadTitlebar');
+
+    // Finder
+    const finderIcon = document.querySelector('.dock-icon[title="Finder"]');
+    const finderWindow = document.getElementById('finderWindow');
+    const finderClose = document.getElementById('finderClose');
+    finderIcon.onclick = () => { finderWindow.style.display = 'flex'; };
+    finderClose.onclick = () => { finderWindow.style.display = 'none'; };
+    makeDraggable('finderWindow', 'finderTitlebar');
+
+    // Make Calendar, Notes, and Music draggable
+    function makeDraggable(windowId, titlebarId) {
+      const win = document.getElementById(windowId);
+      const bar = document.getElementById(titlebarId);
+      let isDragging = false, offsetX = 0, offsetY = 0;
+      bar.addEventListener('mousedown', function(e) {
+        isDragging = true;
+        const rect = win.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        document.body.style.userSelect = 'none';
+      });
+      document.addEventListener('mousemove', function(e) {
+        if (isDragging) {
+          win.style.left = (e.clientX - offsetX) + 'px';
+          win.style.top = (e.clientY - offsetY) + 'px';
+          win.style.transform = 'none';
+        }
+      });
+      document.addEventListener('mouseup', function() {
+        isDragging = false;
+        document.body.style.userSelect = '';
+      });
+    }
+    makeDraggable('calendarWindow', 'calendarTitlebar');
+    makeDraggable('notesWindow', 'notesTitlebar');
+    makeDraggable('musicWindow', 'musicTitlebar');
+
+    // Simple Calendar Generator
+    function generateCalendar() {
+      const now = new Date();
+      const month = now.getMonth();
+      const year = now.getFullYear();
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      let html = `<h3 style="text-align:center;margin:0 0 10px 0;">${monthNames[month]} ${year}</h3>`;
+      html += '<table style="width:100%;border-collapse:collapse;text-align:center;font-size:1em;"><tr>';
+      days.forEach(d => html += `<th style="padding:4px 0;">${d}</th>`);
+      html += '</tr><tr>';
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month+1, 0).getDate();
+      let day = 1;
+      for(let i=0;i<firstDay;i++) html += '<td></td>';
+      for(let i=firstDay;i<7;i++) {
+        html += `<td>${day++}</td>`;
+      }
+      html += '</tr>';
+      while(day <= lastDate) {
+        html += '<tr>';
+        for(let i=0;i<7;i++) {
+          html += day <= lastDate ? `<td>${day++}</td>` : '<td></td>';
+        }
+        html += '</tr>';
+      }
+      html += '</table>';
+      document.getElementById('calendarContent').innerHTML = html;
+    }
+
+    // Make Chrome window draggable
+    const titlebar = document.getElementById('chromeTitlebar');
+    let isDragging = false, offsetX = 0, offsetY = 0;
+    titlebar.addEventListener('mousedown', function(e) {
+      isDragging = true;
+      const rect = chromeWindow.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      document.body.style.userSelect = 'none';
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (isDragging) {
+        chromeWindow.style.left = (e.clientX - offsetX) + 'px';
+        chromeWindow.style.top = (e.clientY - offsetY) + 'px';
+        chromeWindow.style.transform = 'none';
+      }
+    });
+    document.addEventListener('mouseup', function() {
+      isDragging = false;
+      document.body.style.userSelect = '';
+    });
+
+    // Live date/time in menu bar
+    function updateMenuTime() {
+      const now = new Date();
+      const opts = { weekday: 'short', month: 'short', day: 'numeric' };
+      const dateStr = now.toLocaleDateString(undefined, opts);
+      const timeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('menuTime').textContent = `${dateStr} ${timeStr}`;
+    }
+    setInterval(updateMenuTime, 1000);
+    updateMenuTime();
+
+    // Show notification on load
+    window.onload = () => {
+      siteNotification.style.display = 'block';
+    };
+
+    // Close notification
+    const closeNotification = document.getElementById('closeNotification');
+    closeNotification.onclick = () => {
+      siteNotification.style.display = 'none';
+    };
+  </script>
+</body>
+</html>
